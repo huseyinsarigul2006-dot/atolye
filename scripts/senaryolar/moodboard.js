@@ -28,7 +28,7 @@ module.exports = [
   { ad: 'en öne getir', js: `$t.tikla('${K} [data-is="one"]'); return $t.qa('${K} .pano-oge').map(d => d.style.zIndex).join(',');`, cek: 'pano-2-duzen' },
   { ad: 'A2 dikey', js: `$t.yaz('${K} [data-p="boyut"]', 'A2'); $t.tikla('${K} [data-yon="dikey"]'); return ${durum};`, cek: 'pano-3-dikey' },
   { ad: 'çoğalt + sil', js: `$t.tikla('${K} [data-is="cogalt"]'); const a = ${durum}; $t.q('${K} [data-p="alan"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true })); return [a, ${durum}];` },
-  { ad: 'kaydet + PNG', js: `$t.tikla('${K} [data-yon="yatay"]'); $t.yaz('${K} [data-p="ad"]', 'Salon konsepti'); $t.tikla('${K} [data-is="kaydet"]'); await $t.bekle(400); $t.tikla('${K} [data-is="png"]'); await $t.bekle(1500); return $t.qa('.bildirim').map(b => b.textContent.slice(0, 40));` },
+  { ad: 'kaydet + PNG', js: `$t.tikla('${K} [data-yon="yatay"]'); $t.yaz('${K} [data-p="ad"]', 'Salon konsepti'); $t.tikla('${K} [data-is="kaydet"]'); await $t.bekle(400); $t.menu('${K}', 'disa'); await $t.bekle(300); $t.tikla('.pencere [data-v="png"]'); $t.tikla('.pencere-alt .birincil'); await $t.bekle(1800); return $t.qa('.bildirim').map(b => b.textContent.slice(0, 40));` },
   { ad: 'yeni → aç', js: `$t.tikla('${K} [data-is="yeni"]'); await $t.bekle(200); $t.tikla('.pencere-alt .birincil'); await $t.bekle(200); const bos = ${durum};
       $t.tikla('${K} [data-is="ac"]'); await $t.bekle(300); const ayr = $t.metin('.kayit-ayrinti'); $t.tikla('.kayit [data-is="ac"]'); await $t.bekle(600);
       return { bos, ayr, sonra: ${durum}, yuklu: $t.qa('${K} .pano-oge img').filter(i => i.naturalWidth > 0).length };`, cek: 'pano-4-acildi' },

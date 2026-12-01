@@ -34,6 +34,7 @@ const ON_HAZIRLIK = `
       e.dispatchEvent(new Event('input', { bubbles: true }));
       e.dispatchEvent(new Event('change', { bubbles: true }));
     },
+    menu: (kap, is) => { document.querySelector(kap + ' [data-menu]').click(); document.querySelector('.acilir-menu [data-is="' + is + '"]').click(); },
     metin: (s) => document.querySelector(s)?.textContent.replace(/\\s+/g, ' ').trim(),
     fare: (el, tur, x, y, ek = {}) => el.dispatchEvent(new PointerEvent(tur, { bubbles: true, clientX: x, clientY: y, pointerId: 1, button: 0, buttons: tur === 'pointerup' ? 0 : 1, ...ek })),
   };

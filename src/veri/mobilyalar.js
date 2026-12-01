@@ -82,3 +82,21 @@ export const MOBILYA_GRUPLARI = [
 export const MOBILYA_SOZLUGU = Object.fromEntries(
   MOBILYA_GRUPLARI.flatMap((g) => g.ogeler.map((o) => [o.tur, o])),
 );
+
+// Kullanıcının kütüphaneye eklediği mobilyalar. Türleri "ozel:<taban tür>:<kimlik>" biçimindedir;
+// böylece liste başka cihazda olmasa bile çizim biçimi taban türden bulunur.
+const ozelMobilyalar = new Map();
+
+export function ozelMobilyalariAyarla(liste) {
+  ozelMobilyalar.clear();
+  for (const o of liste || []) ozelMobilyalar.set(o.tur, o);
+}
+
+/** Türün tanımı (hazır, kullanıcı tanımlı veya bilinmiyorsa null). */
+export function tanimBul(tur) {
+  if (MOBILYA_SOZLUGU[tur]) return MOBILYA_SOZLUGU[tur];
+  if (typeof tur !== 'string' || !tur.startsWith('ozel:')) return null;
+  const taban = MOBILYA_SOZLUGU[tur.split(':')[1]] || { sembol: 'duz' };
+  const ozel = ozelMobilyalar.get(tur);
+  return ozel ? { ...taban, ...ozel, kisa: ozel.ad } : { ...taban, tur };
+}

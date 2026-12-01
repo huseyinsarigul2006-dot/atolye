@@ -1,6 +1,8 @@
 // Uygulama kabuğu: sol sekme menüsü, araçların yüklenmesi ve tema.
 import { depo } from './cekirdek/depo.js';
 import { kacis, bildir, bekleyenleriCalistir } from './cekirdek/arayuz.js';
+import { dinle } from './cekirdek/olaylar.js';
+import { yedekle, geriYukle } from './cekirdek/yedek.js';
 import olcek from './araclar/olcek.js';
 import planlayici from './araclar/planlayici.js';
 import palet from './araclar/palet.js';
@@ -14,6 +16,7 @@ const sekmeKap = document.getElementById('sekmeler');
 const icerik = document.getElementById('icerik');
 const kurulanlar = new Map();
 let ayarlar = { tema: 'sistem', sonArac: ARACLAR[0].kimlik };
+let etkinArac = null;
 
 const koyuTercih = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -42,6 +45,7 @@ async function aracAc(kimlik) {
   }
   for (const [k, kap] of kurulanlar) kap.classList.toggle('etkin', k === arac.kimlik);
   for (const d of sekmeKap.children) d.classList.toggle('etkin', d.dataset.arac === arac.kimlik);
+  etkinArac = arac;
   arac.gosterildi?.();
   if (ayarlar.sonArac !== arac.kimlik) {
     ayarlar.sonArac = arac.kimlik;
@@ -79,10 +83,25 @@ async function baslat() {
     window.addEventListener(olay, (o) => o.preventDefault());
   }
   // Kapanırken, gecikmeli kaydedilen taslakları kaybetme.
-  window.addEventListener('beforeunload', bekleyenleriCalistir);
+  // Yedek geri yüklenirken eski taslaklar yeni verinin üzerine yazılmasın.
+  const bekleyenleriYaz = () => { if (!window.__atolyeYukleniyor) bekleyenleriCalistir(); };
+  window.addEventListener('beforeunload', bekleyenleriYaz);
   // iPad'de uygulama arka plana alınırken "beforeunload" gelmeyebilir.
-  window.addEventListener('pagehide', bekleyenleriCalistir);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) bekleyenleriCalistir(); });
+  window.addEventListener('pagehide', bekleyenleriYaz);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) bekleyenleriYaz(); });
+  document.getElementById('yedekle').addEventListener('click', () => yedekle());
+  document.getElementById('geri-yukle').addEventListener('click', () => geriYukle());
+
+  // Araçlar arası geçiş (ör. planlayıcıdan "Metraja aktar").
+  dinle('arac-ac', (kimlik) => aracAc(kimlik));
+
+  // Klavye kısayolları (Ctrl+Z vb.) etkin araca gider; yazı alanlarında tarayıcının kendi davranışı kalır.
+  document.addEventListener('keydown', (o) => {
+    if (o.defaultPrevented || document.querySelector('.perde')) return;
+    const hedef = o.target;
+    if (hedef.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    etkinArac?.klavye?.(o);
+  });
   // Web sürümünde veriler tarayıcının içindedir; açılacak bir klasör yoktur.
   if (window.atolye.web) document.getElementById('veri-klasoru').hidden = true;
   window.addEventListener('unhandledrejection', (o) => {

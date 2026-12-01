@@ -2,6 +2,7 @@
 import { depo } from '../cekirdek/depo.js';
 import { kacis, ogeOlustur, yeniKimlik, bildir, onayla, pencereAc, dosyaSec } from '../cekirdek/arayuz.js';
 import { MALZEMELER, KATEGORILER } from '../veri/malzemeler.js';
+import { gonder } from '../cekirdek/olaylar.js';
 
 const SEVIYE = ['', 'Çok düşük', 'Düşük', 'Orta', 'Yüksek', 'Çok yüksek'];
 const MALIYET = ['', 'Ekonomik', 'Orta', 'Yüksek', 'Çok yüksek'];
@@ -21,6 +22,45 @@ function ornekStili(mlz) {
     return `background: radial-gradient(circle at 22% 30%, rgba(255,255,255,.22) 0 9%, transparent 10%), radial-gradient(circle at 68% 62%, rgba(0,0,0,.08) 0 12%, transparent 13%), radial-gradient(circle at 45% 82%, rgba(255,255,255,.16) 0 7%, transparent 8%), linear-gradient(135deg, ${a}, ${b});`;
   }
   return `background: linear-gradient(135deg, ${a}, ${b});`;
+}
+
+/** Malzeme örneğini moodboard'a eklenebilecek bir görsel dosyasına çevirir. */
+async function ornekDosyasi(mlz) {
+  const ad = mlz.ad.replace(/[\\/:*?"<>|]/g, '-');
+  if (mlz.gorsel) {
+    const baytlar = await window.atolye.gorselOku(mlz.gorsel);
+    if (baytlar) {
+      const uzanti = mlz.gorsel.split('.').pop();
+      return new File([baytlar], `${ad}.${uzanti}`, { type: `image/${uzanti === 'jpg' ? 'jpeg' : uzanti}` });
+    }
+  }
+  const G = 900, Y = 600;
+  const t = document.createElement('canvas');
+  t.width = G; t.height = Y;
+  const c = t.getContext('2d');
+  const [a, b] = mlz.renk || ['#d9d4ca', '#bdb6a8'];
+  const egim = mlz.doku === 'ahsap' ? c.createLinearGradient(0, 0, 0, Y) : c.createLinearGradient(0, 0, G, Y);
+  egim.addColorStop(0, a);
+  egim.addColorStop(1, b);
+  c.fillStyle = egim;
+  c.fillRect(0, 0, G, Y);
+  if (mlz.doku === 'ahsap') {
+    c.save();
+    c.translate(G / 2, Y / 2);
+    c.rotate((2 * Math.PI) / 180);
+    for (let x = -G; x < G; x += 75) {
+      c.fillStyle = 'rgba(0,0,0,.05)'; c.fillRect(x + 27, -Y, 3, 2 * Y);
+      c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(x + 69, -Y, 6, 2 * Y);
+    }
+    c.restore();
+  } else if (mlz.doku === 'tas') {
+    for (const [x, y, r, renk] of [[0.22, 0.3, 0.09, 'rgba(255,255,255,.22)'], [0.68, 0.62, 0.12, 'rgba(0,0,0,.08)'], [0.45, 0.82, 0.07, 'rgba(255,255,255,.16)']]) {
+      c.fillStyle = renk;
+      c.beginPath(); c.arc(x * G, y * Y, r * G, 0, Math.PI * 2); c.fill();
+    }
+  }
+  const blob = await new Promise((coz) => t.toBlob(coz, 'image/png'));
+  return new File([blob], `${ad}.png`, { type: 'image/png' });
 }
 
 const ornek = (mlz, sinif = '') => mlz.gorsel
@@ -139,8 +179,16 @@ export default {
             ${x.not ? `<dt>Not</dt><dd>${kacis(x.not)}</dd>` : ''}
           </dl>
         </div>`);
+      const moodboardaEkle = {
+        metin: 'Moodboard’a ekle',
+        tikla: async () => {
+          gonder('moodboard-gorsel', { dosyalar: [await ornekDosyasi(x)] });
+          bildir(`“${x.ad}” moodboard’a eklendi.`);
+        },
+      };
       const dugmeler = x.ozel
         ? [
+          moodboardaEkle,
           { metin: 'Sil', sinif: 'tehlike', tikla: async (kapat) => {
             if (!(await onayla(`“${x.ad}” kütüphanenizden silinsin mi?`))) return;
             ozel = ozel.filter((k) => k.id !== x.id);
@@ -151,7 +199,7 @@ export default {
           { metin: 'Düzenle', tikla: (kapat) => { kapat(); formAc(x); } },
           { metin: 'Kapat', sinif: 'birincil', tikla: (kapat) => kapat() },
         ]
-        : [{ metin: 'Kapat', sinif: 'birincil', tikla: (kapat) => kapat() }];
+        : [moodboardaEkle, { metin: 'Kapat', sinif: 'birincil', tikla: (kapat) => kapat() }];
       pencereAc({ baslik: x.ad, govde, boyut: 'orta', dugmeler });
       gorselleriDoldur(govde);
     }

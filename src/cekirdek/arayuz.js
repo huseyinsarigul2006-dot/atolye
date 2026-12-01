@@ -180,6 +180,43 @@ export function kayitSec({ baslik, kayitlar, ayrinti = () => '', bosMesaj = 'Hen
   });
 }
 
+/**
+ * Düğmeye bağlı açılır menü. `ogeler`: [{ metin, is }] — seçilen öğenin `is` değeri `sec(is)` ile bildirilir.
+ * Menü öğeleri `data-is` taşır; böylece düğme olarak da bulunabilir.
+ */
+export function menuBagla(dugme, ogeler, sec) {
+  let acik = null;
+  const kapat = () => {
+    acik?.remove();
+    acik = null;
+    dugme.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', disari, true);
+    document.removeEventListener('keydown', tus, true);
+  };
+  const disari = (o) => { if (!acik?.contains(o.target) && o.target !== dugme && !dugme.contains(o.target)) kapat(); };
+  const tus = (o) => { if (o.key === 'Escape') { o.stopPropagation(); kapat(); dugme.focus(); } };
+  dugme.setAttribute('aria-haspopup', 'menu');
+  dugme.setAttribute('aria-expanded', 'false');
+  dugme.addEventListener('click', () => {
+    if (acik) { kapat(); return; }
+    acik = ogeOlustur(`<div class="acilir-menu" role="menu">${ogeler.map((o) => `<button role="menuitem" data-is="${o.is}">${kacis(o.metin)}</button>`).join('')}</div>`);
+    const r = dugme.getBoundingClientRect();
+    acik.style.top = `${r.bottom + 4}px`;
+    acik.style.right = `${Math.max(8, window.innerWidth - r.right)}px`;
+    acik.addEventListener('click', (o) => {
+      const is = o.target.closest('[data-is]')?.dataset.is;
+      if (!is) return;
+      kapat();
+      sec(is);
+    });
+    document.body.append(acik);
+    dugme.setAttribute('aria-expanded', 'true');
+    document.addEventListener('pointerdown', disari, true);
+    document.addEventListener('keydown', tus, true);
+    acik.querySelector('button')?.focus();
+  });
+}
+
 /** Sürüklenen veya seçilen dosyalardan yalnızca görselleri ayıklar. */
 export function gorselDosyalari(dosyaListesi) {
   return [...(dosyaListesi || [])].filter((d) => /^image\/(png|jpeg|webp|gif|bmp)$/.test(d.type));

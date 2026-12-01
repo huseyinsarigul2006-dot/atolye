@@ -2,6 +2,7 @@
 import { depo } from '../cekirdek/depo.js';
 import { sayiYaz, sayiOku, gecikmeli, bildir, pencereAc, ogeOlustur } from '../cekirdek/arayuz.js';
 import { cadIceAktar } from '../cekirdek/cad.js';
+import { dinle } from '../cekirdek/olaylar.js';
 
 const OLCEKLER = [1, 5, 10, 20, 50, 100, 200, 500];
 const MM = { mm: 1, cm: 10, m: 1000 };
@@ -328,6 +329,12 @@ export default {
       d.sekil = 'cok';
       sekilGirdileriniCiz(); hesapla(); kaydet();
     }
+
+    // Oda planlayıcıdan "Metraja aktar" ile gelen oda biçimi (cm).
+    dinle('olcek-oda', (bicim) => {
+      cadBicimiYukle(bicim);
+      bildir(`${bicim.ad ? `“${bicim.ad}” planının odası` : 'Oda biçimi'} alan ve metraj hesabına aktarıldı.`);
+    });
 
     a('cad').addEventListener('click', async () => {
       const cad = await cadIceAktar();

@@ -232,3 +232,12 @@ table.tablo { width: 100%; border-collapse: collapse; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .bildirim { animation: none; } }
 
 .arac-baslik .ayrac { width: 1px; height: 22px; background: var(--cizgi-guclu); }
+.dugme.simge-dugme { width: 32px; padding: 0; }
+.dugme.simge-dugme svg { width: 17px; height: 17px; }
+.yan-baglantilar { display: flex; flex-direction: column; gap: 2px; }
+
+/* Açılır menü */
+.acilir-menu { position: fixed; z-index: 60; min-width: 220px; padding: 4px; display: flex; flex-direction: column; background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 10px; box-shadow: var(--golge); }
+.acilir-menu button { height: 34px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--metin); font: inherit; text-align: left; cursor: pointer; }
+.acilir-menu button:hover, .acilir-menu button:focus-visible { background: var(--yuzey-2); outline: none; }
+@media (pointer: coarse) { .acilir-menu button { height: 44px; } }

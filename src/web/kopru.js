@@ -115,6 +115,17 @@ window.atolye = {
     return dosyaVer(blob, temizAd(ad, 'atolye') + '.png');
   },
 
+  disaAktar: (ad, uzanti, baytlar) =>
+    dosyaVer(new Blob([baytlar], { type: uzanti === 'png' ? 'image/png' : 'application/pdf' }), `${temizAd(ad, 'atolye')}.${uzanti}`),
+
+  veriListe: () => islem('veri', 'readonly', (d) => d.getAllKeys()).then((k) => k || []),
+  gorselListe: () => islem('gorseller', 'readonly', (d) => d.getAllKeys()).then((k) => k || []),
+  async gorselYaz(kimlik, tampon) {
+    const baytlar = tampon instanceof Uint8Array ? tampon : new Uint8Array(tampon);
+    await islem('gorseller', 'readwrite', (d) => d.put(baytlar, kimlik));
+    return true;
+  },
+
   dosyaKaydet: (ad, metin) =>
     dosyaVer(new Blob([metin], { type: 'application/json' }), temizAd(ad, 'atolye') + '.atolye'),
 

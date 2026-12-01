@@ -108,6 +108,30 @@ function ipcKur() {
     return sonuc.filePath;
   });
 
+  // Yedekleme için: kayıtlı veri adları ve görsel kimlikleri; görseli kendi kimliğiyle geri yazma.
+  ipcMain.handle('veri:liste', () =>
+    fs.readdirSync(veriKlasoru()).filter((d) => d.endsWith('.json')).map((d) => d.slice(0, -5)).filter((ad) => AD_KALIBI.test(ad)));
+  ipcMain.handle('gorsel:liste', () => fs.readdirSync(gorselKlasoru()).filter((d) => GORSEL_KALIBI.test(d)));
+  ipcMain.handle('gorsel:yaz', (_o, kimlik, tampon) => {
+    fs.writeFileSync(gorselYolu(kimlik), Buffer.from(tampon));
+    return true;
+  });
+
+  // Genel dışa aktarma (PDF vb.): "Farklı kaydet" penceresi ve verilen baytlar.
+  const TURLER = { pdf: ['PDF belgesi', 'documents'], png: ['PNG görseli', 'pictures'] };
+  ipcMain.handle('disa:dosya', async (_o, varsayilanAd, uzanti, baytlar) => {
+    const [turAdi, klasor] = TURLER[uzanti] || TURLER.pdf;
+    const temizAd = String(varsayilanAd || 'atolye').replace(/[\\/:*?"<>|]/g, '-').slice(0, 80);
+    const sonuc = await dialog.showSaveDialog(pencere, {
+      title: 'Farklı kaydet',
+      defaultPath: path.join(app.getPath(klasor), `${temizAd}.${TURLER[uzanti] ? uzanti : 'pdf'}`),
+      filters: [{ name: turAdi, extensions: [TURLER[uzanti] ? uzanti : 'pdf'] }],
+    });
+    if (sonuc.canceled || !sonuc.filePath) return null;
+    fs.writeFileSync(sonuc.filePath, Buffer.from(baytlar));
+    return sonuc.filePath;
+  });
+
   // Çalışmayı ayrı bir dosyaya (.atolye) kaydetme ve dosyadan açma.
   const ATOLYE_SUZGECI = [{ name: 'Atölye dosyası', extensions: ['atolye'] }];
   ipcMain.handle('dosya:kaydet', async (_o, varsayilanAd, metin) => {

@@ -1,7 +1,7 @@
 {
   "name": "atolye",
   "productName": "Atölye",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "İç mimarlık öğrencileri için masaüstü araç seti",
   "main": "main.js",
   "author": "Atölye",

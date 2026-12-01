@@ -24,6 +24,9 @@ input, textarea, .sonuc .deger, .tablo td, .mlz-bilgi dd { -webkit-user-select: 
   .tut.kose { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
   .tut.don { width: 24px; height: 24px; margin-left: -12px; top: -38px; }
   .tut-sap { height: 28px; top: -28px; }
+  .tut.kenar { width: 14px; height: 34px; margin: -17px 0 0 -7px; }
+  .tut.kenar.yatay { width: 34px; height: 14px; margin: -7px 0 0 -17px; }
+  .dugme.simge-dugme { width: 40px; }
   .renk-deger { height: 36px; }
   .kose-tablo { grid-template-columns: 26px 1fr 1fr 40px; }
   .mobilya-oge { padding: 8px; }
@@ -43,7 +46,7 @@ input, textarea, .sonuc .deger, .tablo td, .mlz-bilgi dd { -webkit-user-select: 
   .arac-govde { padding: 4px 16px 20px; }
   .plan-duzen { grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 40%); padding: 4px 16px 16px; }
   .plan-sol { grid-column: 1; grid-row: 1; }
-  .plan-tuval { grid-column: 2; grid-row: 1 / span 2; }
+  .plan-tuval-kap { grid-column: 2; grid-row: 1 / span 2; }
   .plan-sag { grid-column: 1; grid-row: 2; overflow: auto; }
   .palet-duzen { grid-template-columns: 1fr; }
   .mlz-filtre, .ergo-filtre, .pano-cubuk { padding-left: 16px; padding-right: 16px; }
@@ -51,4 +54,7 @@ input, textarea, .sonuc .deger, .tablo td, .mlz-bilgi dd { -webkit-user-select: 
   .mlz-ara, .ergo-ara { width: 220px !important; }
   .pano-alan { margin: 0 16px; }
   .pencere.genis, .pencere.orta { width: 100%; }
+}
+@media (max-width: 1000px) {
+  .yan-baglantilar .baglanti { font-size: 10.5px; text-align: center; }
 }

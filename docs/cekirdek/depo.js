@@ -59,6 +59,19 @@ export const depo = {
     }
   },
 
+  /** "Farklı kaydet" ile PDF (veya başka biçim) kaydeder; kaydedildiyse yolunu döndürür. */
+  async disaAktar(ad, uzanti, baytlar) {
+    try {
+      const yol = await kopru.disaAktar(ad, uzanti, baytlar);
+      if (yol) bildir(`${uzanti.toUpperCase()} kaydedildi: ${yol}`);
+      return yol;
+    } catch (hata) {
+      console.error(hata);
+      bildir(`${uzanti.toUpperCase()} kaydedilemedi.`, 'hata');
+      return null;
+    }
+  },
+
   kopyala(metin) {
     kopru.panoyaKopyala(metin);
     bildir(`Kopyalandı: ${metin}`);

@@ -13,9 +13,9 @@ module.exports = [
   { ad: 'plan: altlık yüklendi', js: `$t.tikla('.pencere-alt .birincil'); await $t.bekle(500); return ${planDurumu};`, cek: 'cad-2-altlik' },
   { ad: 'plan: mobilya ekle ve taşı', js: `$t.tikla('[data-ekle="yatak-cift"]'); $t.tikla('[data-ekle="gardirop-2"]');
       $t.yaz('${P} [data-alan="x"]', '20'); $t.yaz('${P} [data-alan="y"]', '330'); return ${planDurumu};`, cek: 'cad-3-mobilya' },
-  { ad: 'plan: dosyaya kaydet + PNG', js: `$t.tikla('${P} [data-is="dosya-kaydet"]'); await $t.bekle(600); $t.tikla('${P} [data-is="png"]'); await $t.bekle(1500); return $t.qa('.bildirim').map(b => b.textContent.slice(0, 28));` },
+  { ad: 'plan: dosyaya kaydet + PNG', js: `$t.menu('${P}', 'dosya-kaydet'); await $t.bekle(600); $t.menu('${P}', 'disa'); await $t.bekle(300); $t.tikla('.pencere [data-v="png"]'); $t.tikla('.pencere-alt .birincil'); await $t.bekle(1500); return $t.qa('.bildirim').map(b => b.textContent.slice(0, 28));` },
   { ad: 'plan: yeni → dosyadan aç', js: `$t.tikla('${P} [data-is="yeni"]'); await $t.bekle(200); $t.tikla('.pencere-alt .birincil'); await $t.bekle(300); const bos = ${planDurumu};
-      $t.tikla('${P} [data-is="dosya-ac"]'); await $t.bekle(900); return { bos: [bos.en, bos.altlik, bos.mobilya], acilan: ${planDurumu} };`, cek: 'cad-4-dosyadan' },
+      $t.menu('${P}', 'dosya-ac'); await $t.bekle(900); return { bos: [bos.en, bos.altlik, bos.mobilya], acilan: ${planDurumu} };`, cek: 'cad-4-dosyadan' },
   { ad: 'plan: altlığı kaldır', js: `$t.tikla('${P} [data-is="altlik-kaldir"]'); await $t.bekle(300); const d = ${planDurumu}; return [d.en, d.boy, d.altlik, d.kapiKapali, d.altlikCizgi];` },
   { ad: 'ölçek: çizimden alan', js: `$t.tikla('.sekme[data-arac="olcek"]'); await $t.bekle(300); $t.tikla('${O} [data-a="cad"]'); await $t.bekle(1500); $t.tikla('.pencere-alt .birincil'); await $t.bekle(500);
       const secenekler = $t.qa('.kayit').map(k => k.textContent.replace(/\\s+/g, ' ').trim());`, cek: 'cad-5-alanlar' },
@@ -26,9 +26,9 @@ module.exports = [
       for (const renk of ['#7A8B5C', '#1F4E79']) { const t = document.createElement('canvas'); t.width = 300; t.height = 200; const c = t.getContext('2d'); c.fillStyle = renk; c.fillRect(0, 0, 300, 200);
         dt.items.add(new File([await new Promise(r => t.toBlob(r, 'image/png'))], 'g.png', { type: 'image/png' })); }
       $t.q('${M} [data-p="alan"]').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true, clientX: 600, clientY: 400 })); await $t.bekle(700);
-      $t.yaz('${M} [data-p="ad"]', 'Dosya denemesi'); $t.tikla('${M} [data-is="dosya-kaydet"]'); await $t.bekle(700);
+      $t.yaz('${M} [data-p="ad"]', 'Dosya denemesi'); $t.menu('${M}', 'dosya-kaydet'); await $t.bekle(700);
       $t.tikla('${M} [data-is="yeni"]'); await $t.bekle(200); $t.tikla('.pencere-alt .birincil'); await $t.bekle(300); const bos = $t.metin('${M} [data-p="durum"]');
-      $t.tikla('${M} [data-is="dosya-ac"]'); await $t.bekle(1200);
+      $t.menu('${M}', 'dosya-ac'); await $t.bekle(1200);
       return { bos, sonra: $t.metin('${M} [data-p="durum"]'), ad: $t.q('${M} [data-p="ad"]').value, yuklu: $t.qa('${M} .pano-oge img').filter(i => i.naturalWidth > 0).length };`, cek: 'cad-7-pano' },
-  { ad: 'yanlış türde dosya (pano dosyası planlayıcıda)', js: `$t.tikla('.sekme[data-arac="planlayici"]'); await $t.bekle(200); $t.tikla('${P} [data-is="dosya-ac"]'); await $t.bekle(700); return $t.qa('.bildirim.hata').map(b => b.textContent);` },
+  { ad: 'yanlış türde dosya (pano dosyası planlayıcıda)', js: `$t.tikla('.sekme[data-arac="planlayici"]'); await $t.bekle(200); $t.menu('${P}', 'dosya-ac'); await $t.bekle(700); return $t.qa('.bildirim.hata').map(b => b.textContent);` },
 ];
